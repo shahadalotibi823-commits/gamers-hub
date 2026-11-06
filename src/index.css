@@ -1,0 +1,58 @@
+@import "tailwindcss";
+
+/* ألوان وخطوط الـ Style Guide — أي لون هنا يصير متاح كـ class
+   مثال: bg-surface  text-muted  border-line  bg-primary  text-accent */
+@theme {
+  --color-bg: #0b0e1a;
+  --color-surface: #151a2d;
+  --color-surface-2: #11162a;
+  --color-line: #262d47;
+  --color-ink: #e5e7eb;
+  --color-muted: #9ca3af;
+  --color-faint: #6b7280;
+  --color-primary: #7c3aed;
+  --color-primary-soft: #c4b5fd;
+  --color-accent: #22d3ee;
+
+  --font-sans: "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --font-game: "Rajdhani", "IBM Plex Sans Arabic", sans-serif;
+}
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+/* حقول الإدخال بنفس شكل التصميم */
+.input {
+  width: 100%;
+  height: 48px;
+  padding: 0 16px;
+  border-radius: 10px;
+  border: 1px solid var(--color-line);
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font: inherit;
+  outline: none;
+}
+.input:focus {
+  border: 2px solid var(--color-primary);
+}
+.input.error {
+  border-color: #ef4444;
+}
+textarea.input {
+  height: auto;
+  min-height: 80px;
+  padding: 12px 16px;
+}
+select.input {
+  cursor: pointer;
+}
+input[type="checkbox"] {
+  accent-color: var(--color-primary);
+  width: 18px;
+  height: 18px;
+}

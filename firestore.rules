@@ -1,0 +1,97 @@
+rules_version = '2';
+
+// Gamers Hub — Firestore Security Rules
+// الحماية الحقيقية تكون هنا في السيرفر، مو بس إخفاء الأزرار في الواجهة
+// NFR6 (صلاحيات الأدوار)  NFR7 + FR-M4 (حماية بيانات التواصل)
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- دوال مساعدة ----------
+    function signedIn() { return request.auth != null; }
+    function me() { return request.auth.uid; }
+    function myUser() { return get(/databases/$(database)/documents/users/$(me())).data; }
+    function isAdmin() { return signedIn() && myUser().role == 'Admin'; }
+    function isApprovedManager() {
+      return signedIn() && myUser().role == 'TeamManager' && myUser().approvalStatus == 'Approved';
+    }
+    function onlyChanges(fields) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(fields);
+    }
+
+    // ---------- users ----------
+    match /users/{userId} {
+      allow read: if signedIn();
+      // المستخدم يسوي حسابه بنفسه، وما يقدر يعطي نفسه دور Admin أو يعتمد نفسه
+      allow create: if signedIn() && me() == userId
+        && request.resource.data.role in ['Player', 'TeamManager']
+        && (request.resource.data.role == 'Player' || request.resource.data.approvalStatus == 'Pending');
+      // الأدمن بس يغير حالة اعتماد المدير
+      allow update: if isAdmin()
+        || (me() == userId && request.resource.data.approvalStatus == 'Pending'
+            && onlyChanges(['approvalStatus']) && resource.data.approvalStatus == 'Rejected');
+    }
+
+    // ---------- managerRequests ----------
+    match /managerRequests/{requestId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.managerId == me());
+      allow create: if signedIn() && request.resource.data.managerId == me()
+        && request.resource.data.status == 'Pending';
+      // المدير المرفوض يعدّل بيانات فريقه ويرجع الطلب Pending
+      allow update: if isAdmin()
+        || (resource.data.managerId == me() && resource.data.status == 'Rejected'
+            && request.resource.data.status == 'Pending'
+            && onlyChanges(['teamName', 'teamLink', 'status', 'requestDate', 'rejectReason']));
+    }
+
+    // ---------- games (ثابتة، تنضاف من الكونسول) ----------
+    match /games/{gameId} {
+      allow read: if true;
+      allow write: if isAdmin();
+      match /ranks/{rankId} {
+        allow read: if true;
+        allow write: if isAdmin();
+      }
+    }
+
+    // ---------- players ----------
+    match /players/{playerId} {
+      allow read: if true; // البروفايل العام (FR-P7)
+      allow create, update: if me() == playerId || isAdmin();
+
+      // بيانات التواصل: اللاعب نفسه + الأدمن + المدير المعتمد فقط (FR-M4)
+      match /contact/{docId} {
+        allow read: if signedIn() && (me() == playerId || isAdmin() || isApprovedManager());
+        allow write: if signedIn() && me() == playerId;
+      }
+    }
+
+    // ---------- tournaments ----------
+    match /tournaments/{tournamentId} {
+      allow read: if true;
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin()
+        // اللاعب يقدر يغير عدد المسجلين بس (+1 أو -1) لما يسجل أو ينسحب
+        || (signedIn() && onlyChanges(['registeredCount', 'status'])
+            && (request.resource.data.registeredCount == resource.data.registeredCount + 1
+                || request.resource.data.registeredCount == resource.data.registeredCount - 1)
+            && request.resource.data.registeredCount <= resource.data.maxParticipants
+            && (request.resource.data.status == resource.data.status || request.resource.data.status == 'Closed'));
+
+      match /registrations/{playerId} {
+        allow read: if true;
+        // كل لاعب يسجل نفسه فقط، ورقم المستند = رقمه (يمنع التكرار)
+        allow create, update: if isAdmin()
+          || (signedIn() && me() == playerId && request.resource.data.playerId == me()
+              && request.resource.data.status in ['Registered', 'Withdrawn']
+              && request.resource.data.get('finalPlacement', null) == null);
+        allow delete: if isAdmin();
+      }
+
+      match /matches/{matchId} {
+        allow read: if true;
+        allow write: if isAdmin(); // المباريات والنتائج للأدمن فقط
+      }
+    }
+  }
+}
