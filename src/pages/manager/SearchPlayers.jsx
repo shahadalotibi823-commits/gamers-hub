@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { getGames, getPlayers } from "../../services/db";
 import { PlayerRow } from "../../components/PlayerCard";
 import { Button, Card, Icon, Spinner } from "../../components/ui";
+import { tr } from "../../i18n";
 
 const PAGE = 6;
 
@@ -80,14 +81,14 @@ export default function SearchPlayers() {
       {/* الفلاتر */}
       <Card className="w-full lg:w-72 p-6 flex flex-col gap-5 lg:sticky lg:top-6">
         <div className="flex justify-between items-center">
-          <h2 className="m-0 text-xl font-bold">الفلاتر</h2>
+          <h2 className="m-0 text-xl font-bold">{tr("الفلاتر", "Filters")}</h2>
           <button type="button" className="text-accent text-sm cursor-pointer" onClick={() => apply(EMPTY)}>
-            مسح الكل
+            {tr("مسح الكل", "Clear all")}
           </button>
         </div>
 
         <div className="flex flex-col gap-3">
-          <strong className="text-sm">اللعبة</strong>
+          <strong className="text-sm">{tr("اللعبة", "Game")}</strong>
           {games.map((g) => (
             <label key={g.id} className="flex items-center justify-between cursor-pointer">
               {g.gameName}
@@ -100,7 +101,7 @@ export default function SearchPlayers() {
           const game = games.find((g) => g.id === gid);
           return (
             <div key={gid} className="flex flex-col gap-3 border-t border-line pt-5">
-              <strong className="text-sm">الرانك · {game.gameName}</strong>
+              <strong className="text-sm">{tr("الرانك ·", "Rank ·")} {game.gameName}</strong>
               {[...game.ranks].reverse().map((r) => {
                 const key = `${gid}_${r.id}`;
                 return (
@@ -115,23 +116,23 @@ export default function SearchPlayers() {
         })}
 
         <label className="flex items-center justify-between gap-3 border-t border-line pt-5 cursor-pointer">
-          شارك في بطولة على الأقل
+          {tr("شارك في بطولة على الأقل", "Played at least one tournament")}
           <input type="checkbox" checked={draft.hasTournament} onChange={(e) => setDraft({ ...draft, hasTournament: e.target.checked })} />
         </label>
 
-        <Button onClick={() => apply(draft)}>تطبيق الفلاتر</Button>
+        <Button onClick={() => apply(draft)}>{tr("تطبيق الفلاتر", "Apply filters")}</Button>
       </Card>
 
       {/* النتائج */}
       <div className="flex-1 min-w-0 flex flex-col gap-5 w-full">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h1 className="m-0 text-4xl font-bold">البحث عن لاعبين</h1>
-            <p className="mt-2 mb-0 text-muted">{loading ? "..." : `${filtered.length} لاعب مطابق للفلاتر`}</p>
+            <h1 className="m-0 text-4xl font-bold">{tr("البحث عن لاعبين", "Find Players")}</h1>
+            <p className="mt-2 mb-0 text-muted">{loading ? "..." : tr(`${filtered.length} لاعب مطابق للفلاتر`, `${filtered.length} players match the filters`)}</p>
           </div>
           <div className="relative">
-            <Icon name="search" className="absolute right-4 top-1/2 -translate-y-1/2 text-muted" />
-            <input className="input pr-11 w-72" placeholder="ابحث باسم اللاعب..." value={search} onChange={(e) => setSearch(e.target.value)} />
+            <Icon name="search" className="absolute start-4 top-1/2 -translate-y-1/2 text-muted" />
+            <input className="input ps-11 w-72" placeholder={tr("ابحث باسم اللاعب...", "Search by player name...")} value={search} onChange={(e) => setSearch(e.target.value)} />
           </div>
         </div>
 
@@ -155,10 +156,10 @@ export default function SearchPlayers() {
             <span className="h-14 w-14 grid place-items-center rounded-2xl bg-bg text-muted">
               <Icon name="search" size={26} />
             </span>
-            <h3 className="m-0 text-xl font-bold">ما لقينا لاعبين بهذي الفلاتر</h3>
-            <p className="m-0 text-muted">جرّب توسّع الرانك أو تشيل بعض الفلاتر.</p>
+            <h3 className="m-0 text-xl font-bold">{tr("ما لقينا لاعبين بهذي الفلاتر", "No players found with these filters")}</h3>
+            <p className="m-0 text-muted">{tr("جرّب توسّع الرانك أو تشيل بعض الفلاتر.", "Try widening the rank range or removing some filters.")}</p>
             <Button variant="outline" onClick={() => { apply(EMPTY); setSearch(""); }}>
-              مسح الفلاتر
+              {tr("مسح الفلاتر", "Clear filters")}
             </Button>
           </Card>
         ) : (
@@ -177,7 +178,7 @@ export default function SearchPlayers() {
                 ))}
                 {page < pages && (
                   <Button variant="outline" onClick={() => setPage(page + 1)}>
-                    التالي
+                    {tr("التالي", "Next")}
                   </Button>
                 )}
               </div>

@@ -1,6 +1,7 @@
 /* eslint-disable react-refresh/only-export-components */
 // مكونات صغيرة مشتركة بين كل الصفحات (حسب الـ Style Guide)
 import { Link } from "react-router-dom";
+import { isEn, locale, setLang, tr } from "../i18n";
 
 // ---------- الأزرار ----------
 const BUTTON_STYLES = {
@@ -86,9 +87,10 @@ const BADGE_STYLES = {
   cyan: "bg-accent/15 text-accent",
 };
 
-export function Badge({ color = "purple", className = "", children }) {
+// wrap: يسمح للنص ينزل لسطر ثاني بدل ما يطلع برا البطاقة
+export function Badge({ color = "purple", className = "", wrap = false, children }) {
   return (
-    <span className={`inline-flex items-center rounded-full px-3 py-1 text-[13px] font-semibold whitespace-nowrap ${BADGE_STYLES[color]} ${className}`}>
+    <span className={`inline-flex items-center rounded-full px-3 py-1 text-[13px] font-semibold ${wrap ? "text-center max-w-full leading-snug" : "whitespace-nowrap"} ${BADGE_STYLES[color]} ${className}`}>
       {children}
     </span>
   );
@@ -96,11 +98,11 @@ export function Badge({ color = "purple", className = "", children }) {
 
 // حالة البطولة (FR-A7)
 export const TOURNAMENT_STATUS = {
-  Open: { label: "مفتوح", color: "green" },
-  Closed: { label: "مغلق", color: "amber" },
-  "In Progress": { label: "جارية", color: "blue" },
-  Completed: { label: "منتهية", color: "gray" },
-  Cancelled: { label: "ملغاة", color: "red" },
+  Open: { label: tr("مفتوح", "Open"), color: "green" },
+  Closed: { label: tr("مغلق", "Closed"), color: "amber" },
+  "In Progress": { label: tr("جارية", "Ongoing"), color: "blue" },
+  Completed: { label: tr("منتهية", "Completed"), color: "gray" },
+  Cancelled: { label: tr("ملغاة", "Cancelled"), color: "red" },
 };
 
 export function StatusBadge({ status }) {
@@ -142,7 +144,7 @@ export function Progress({ value, max, color = "bg-accent" }) {
   );
 }
 
-export function Spinner({ text = "جاري التحميل..." }) {
+export function Spinner({ text = tr("جاري التحميل...", "Loading...") }) {
   return (
     <div className="flex items-center justify-center gap-3 py-20 text-muted">
       <span className="h-5 w-5 animate-spin rounded-full border-2 border-line border-t-primary" />
@@ -165,13 +167,13 @@ export function PageTitle({ title, subtitle, children }) {
 
 export function Tabs({ tabs, active, onChange }) {
   return (
-    <div className="flex gap-2 border-b border-line mb-6 overflow-x-auto">
+    <div className="flex gap-2 mb-6 overflow-x-auto overflow-y-hidden scroll-clean shadow-[inset_0_-1px_0_var(--color-line)]">
       {tabs.map((t) => (
         <button
           key={t.id}
           type="button"
           onClick={() => onChange(t.id)}
-          className={`px-5 py-3 font-semibold whitespace-nowrap border-b-2 -mb-px cursor-pointer ${
+          className={`px-5 py-3 font-semibold whitespace-nowrap border-b-2 cursor-pointer ${
             active === t.id ? "border-primary text-ink" : "border-transparent text-muted hover:text-ink"
           }`}
         >
@@ -210,11 +212,29 @@ const ICONS = {
   warning: <><path d="M12 4l9 16H3L12 4z" /><path d="M12 10v4M12 17h.01" /></>,
 };
 
+// الأسهم تنعكس في الإنجليزي (LTR)
+const FLIP = { arrowLeft: "arrowRight", arrowRight: "arrowLeft" };
+
 export function Icon({ name, size = 18, className = "" }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
-      {ICONS[name]}
+      {ICONS[isEn ? FLIP[name] || name : name]}
     </svg>
+  );
+}
+
+// زر تبديل اللغة (يظهر في كل الصفحات)
+export function LangToggle() {
+  return (
+    <button
+      type="button"
+      onClick={() => setLang(isEn ? "ar" : "en")}
+      title={tr("Switch to English", "التبديل للعربي")}
+      className="h-10 px-3 inline-flex items-center gap-2 rounded-xl border border-line text-muted hover:text-ink cursor-pointer text-sm font-semibold whitespace-nowrap"
+    >
+      <Icon name="globe" size={16} />
+      {isEn ? "عربي" : "English"}
+    </button>
   );
 }
 
@@ -238,11 +258,11 @@ export function formatDate(value, withTime = false) {
   if (!d) return "—";
   const opts = { day: "numeric", month: "long" };
   if (withTime) Object.assign(opts, { hour: "numeric", minute: "2-digit" });
-  return d.toLocaleString("ar-SA-u-ca-gregory-nu-latn", opts);
+  return d.toLocaleString(locale, opts);
 }
 
 export function formatTime(value) {
   const d = toDate(value);
   if (!d) return "—";
-  return d.toLocaleTimeString("ar-SA-u-nu-latn", { hour: "numeric", minute: "2-digit" });
+  return d.toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit" });
 }

@@ -4,6 +4,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { getMatches, getTournament, scheduleMatch } from "../../services/db";
 import { globalMatchNumber, roundName } from "../../services/bracket";
 import { Alert, Avatar, Badge, Button, Card, Field, Icon, Spinner, formatDate, formatTime, toDate } from "../../components/ui";
+import { tr } from "../../i18n";
 
 const SUGGESTED = ["20:00", "21:00", "21:45", "22:30"];
 const pad = (n) => String(n).padStart(2, "0");
@@ -29,7 +30,7 @@ export default function ScheduleMatch() {
 
   if (!data) return <Spinner />;
   const { t, matches, match: m } = data;
-  if (!m) return <Card className="p-10 text-center text-muted">المباراة غير موجودة.</Card>;
+  if (!m) return <Card className="p-10 text-center text-muted">{tr("المباراة غير موجودة.", "Match not found.")}</Card>;
 
   // مباريات نفس اليوم عشان نتجنب التعارض
   const sameDay = matches.filter((x) => x.id !== m.id && x.matchDate && toDate(x.matchDate).toDateString() === new Date(`${date}T00:00`).toDateString());
@@ -39,9 +40,9 @@ export default function ScheduleMatch() {
 
   async function save() {
     setError("");
-    if (!chosen || isNaN(chosen)) return setError("حدد التاريخ والوقت.");
-    if (chosen < new Date()) return setError("الموعد لازم يكون في المستقبل.");
-    if (chosen < new Date(toDate(t.startDate).toDateString())) return setError(`الموعد قبل بداية البطولة (${formatDate(t.startDate)}).`);
+    if (!chosen || isNaN(chosen)) return setError(tr("حدد التاريخ والوقت.", "Set the date and time."));
+    if (chosen < new Date()) return setError(tr("الموعد لازم يكون في المستقبل.", "The date must be in the future."));
+    if (chosen < new Date(toDate(t.startDate).toDateString())) return setError(tr(`الموعد قبل بداية البطولة (${formatDate(t.startDate)}).`, `The date is before the tournament starts (${formatDate(t.startDate)}).`));
     setBusy(true);
     await scheduleMatch(id, m.id, chosen);
     navigate(`/admin/tournaments/${id}/bracket`);
@@ -53,9 +54,9 @@ export default function ScheduleMatch() {
     <div className="max-w-3xl flex flex-col gap-6">
       <div>
         <Link to={`/admin/tournaments/${id}/bracket`} className="text-accent text-sm flex items-center gap-1">
-          <Icon name="arrowRight" size={14} /> رجوع للبراكت
+          <Icon name="arrowRight" size={14} /> {tr("رجوع للبراكت", "Back to bracket")}
         </Link>
-        <h1 className="m-0 mt-2 text-4xl font-bold">تحديد موعد المباراة</h1>
+        <h1 className="m-0 mt-2 text-4xl font-bold">{tr("تحديد موعد المباراة", "Schedule Match")}</h1>
       </div>
 
       <Card className="p-6 flex flex-col gap-5">
@@ -63,7 +64,7 @@ export default function ScheduleMatch() {
           <span className="text-sm text-muted">
             {t.name} · {roundName(m.roundNumber, t.totalRounds)} · M{globalMatchNumber(m, t.totalRounds, players)}
           </span>
-          {m.matchDate ? <Badge color="blue">{formatDate(m.matchDate, true)}</Badge> : <Badge color="amber">بدون موعد</Badge>}
+          {m.matchDate ? <Badge color="blue">{formatDate(m.matchDate, true)}</Badge> : <Badge color="amber">{tr("بدون موعد", "Not scheduled")}</Badge>}
         </div>
         <div className="flex items-center justify-center gap-8">
           <PlayerBadge name={m.player1Name} />
@@ -75,14 +76,14 @@ export default function ScheduleMatch() {
       <Card className="p-7 flex flex-col gap-5">
         {error && <Alert>{error}</Alert>}
         <div className="grid sm:grid-cols-2 gap-4">
-          <Field label="التاريخ">
+          <Field label={tr("التاريخ", "Date")}>
             <input type="date" className="input" value={date} onChange={(e) => setDate(e.target.value)} />
           </Field>
-          <Field label="الوقت">
+          <Field label={tr("الوقت", "Time")}>
             <input type="time" className="input" value={time} onChange={(e) => setTime(e.target.value)} />
           </Field>
         </div>
-        <Field group label="أوقات مقترحة" hint={takenTimes.length ? `مباريات اليوم نفسه: ${takenTimes.join("، ")}` : "ما فيه مباريات ثانية في هذا اليوم"}>
+        <Field group label={tr("أوقات مقترحة", "Suggested times")} hint={takenTimes.length ? tr(`مباريات اليوم نفسه: ${takenTimes.join("، ")}`, `Matches on this day: ${takenTimes.join(", ")}`) : tr("ما فيه مباريات ثانية في هذا اليوم", "No other matches on this day")}>
           <div className="flex flex-wrap gap-2">
             {SUGGESTED.map((s) => (
               <button key={s} type="button" onClick={() => setTime(s)} className={`h-11 px-4 rounded-xl border font-game font-bold cursor-pointer ${time === s ? "border-primary bg-primary/20" : "border-line bg-bg"}`}>
@@ -91,13 +92,13 @@ export default function ScheduleMatch() {
             ))}
           </div>
         </Field>
-        {conflict && <Alert type="warning">فيه مباراة ثانية قريبة من هذا الوقت (أقل من 30 دقيقة).</Alert>}
+        {conflict && <Alert type="warning">{tr("فيه مباراة ثانية قريبة من هذا الوقت (أقل من 30 دقيقة).", "Another match is close to this time (less than 30 minutes).")}</Alert>}
         <div className="flex gap-3">
           <Button onClick={save} disabled={busy}>
-            حفظ الموعد
+            {tr("حفظ الموعد", "Save date")}
           </Button>
           <Button variant="outline" to={`/admin/tournaments/${id}/bracket`}>
-            إلغاء
+            {tr("إلغاء", "Cancel")}
           </Button>
         </div>
       </Card>

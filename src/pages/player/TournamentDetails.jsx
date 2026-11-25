@@ -13,12 +13,13 @@ import {
   withdrawFromTournament,
 } from "../../services/db";
 import { Alert, Avatar, Badge, Button, Card, Icon, Progress, Spinner, StatusBadge, formatDate } from "../../components/ui";
+import { formatLabel, tr } from "../../i18n";
 
 const ERRORS = {
-  "registration-closed": "التسجيل مغلق لهذي البطولة.",
-  "tournament-full": "البطولة امتلأت قبل ما يكتمل تسجيلك.",
-  "already-registered": "أنت مسجّل مسبقًا في هذي البطولة.",
-  "game-not-in-profile": "أضف هذي اللعبة ورانكك فيها لبروفايلك أول، بعدها سجّل.",
+  "registration-closed": tr("التسجيل مغلق لهذي البطولة.", "Registration is closed for this tournament."),
+  "tournament-full": tr("البطولة امتلأت قبل ما يكتمل تسجيلك.", "The tournament filled up before your registration went through."),
+  "already-registered": tr("أنت مسجّل مسبقًا في هذي البطولة.", "You're already registered in this tournament."),
+  "game-not-in-profile": tr("أضف هذي اللعبة ورانكك فيها لبروفايلك أول، بعدها سجّل.", "Add this game and your rank in it to your profile first, then register."),
 };
 
 export default function TournamentDetails() {
@@ -53,7 +54,7 @@ export default function TournamentDetails() {
   }, [id, isPlayer, uid, version]);
 
   if (!t) return <Spinner />;
-  if (t.notFound) return <Card className="p-10 text-center text-muted">البطولة غير موجودة.</Card>;
+  if (t.notFound) return <Card className="p-10 text-center text-muted">{tr("البطولة غير موجودة.", "Tournament not found.")}</Card>;
 
   const status = effectiveStatus(t);
   const full = t.registeredCount >= t.maxParticipants;
@@ -68,7 +69,7 @@ export default function TournamentDetails() {
       else await withdrawFromTournament(id, user.uid);
       setVersion((v) => v + 1);
     } catch (err) {
-      setError(ERRORS[err.message] || "صار خطأ، حاول مرة ثانية.");
+      setError(ERRORS[err.message] || tr("صار خطأ، حاول مرة ثانية.", "Something went wrong, please try again."));
     }
     setBusy(false);
   }
@@ -78,7 +79,7 @@ export default function TournamentDetails() {
   return (
     <div className="flex flex-col gap-6">
       <Link to="/tournaments" className="text-accent flex items-center gap-1 self-start">
-        <Icon name="arrowRight" size={16} /> كل البطولات
+        <Icon name="arrowRight" size={16} /> {tr("كل البطولات", "All tournaments")}
       </Link>
 
       <div className="flex flex-col gap-3">
@@ -86,7 +87,7 @@ export default function TournamentDetails() {
           <span className="font-game font-bold text-primary-soft tracking-wide uppercase">
             {t.gameName} · 1v1 · Single Elimination
           </span>
-          {full && ["Open", "Closed"].includes(status) ? <Badge color="red">ممتلئة</Badge> : <StatusBadge status={status} />}
+          {full && ["Open", "Closed"].includes(status) ? <Badge color="red">{tr("ممتلئة", "Full")}</Badge> : <StatusBadge status={status} />}
         </div>
         <h1 className="m-0 text-4xl md:text-5xl font-bold">{t.name}</h1>
       </div>
@@ -94,16 +95,16 @@ export default function TournamentDetails() {
       <div className="grid lg:grid-cols-[1fr_330px] gap-6 items-start">
         <div className="flex flex-col gap-6">
           <Card className="p-5 grid grid-cols-2 md:grid-cols-4 gap-3">
-            <Info label="تبدأ" value={formatDate(t.startDate)} />
-            <Info label="يغلق التسجيل" value={formatDate(t.registrationDeadline, true)} />
-            <Info label="نظام المباريات" value={t.matchFormat || "Single Elimination"} />
-            <Info label="المسجلون" value={`${t.registeredCount} / ${t.maxParticipants}`} highlight={full} />
+            <Info label={tr("تبدأ", "Starts")} value={formatDate(t.startDate)} />
+            <Info label={tr("يغلق التسجيل", "Registration closes")} value={formatDate(t.registrationDeadline, true)} />
+            <Info label={tr("نظام المباريات", "Match format")} value={formatLabel(t.matchFormat) || "Single Elimination"} />
+            <Info label={tr("المسجلون", "Registered")} value={`${t.registeredCount} / ${t.maxParticipants}`} highlight={full} />
           </Card>
 
           {rules.length > 0 && (
             <Card className="p-7">
-              <h2 className="m-0 mb-4 text-xl font-bold">القوانين</h2>
-              <ul className="m-0 pr-5 flex flex-col gap-3 text-ink/90">
+              <h2 className="m-0 mb-4 text-xl font-bold">{tr("القوانين", "Rules")}</h2>
+              <ul className="m-0 ps-5 flex flex-col gap-3 text-ink/90">
                 {rules.map((r) => (
                   <li key={r}>{r}</li>
                 ))}
@@ -113,11 +114,11 @@ export default function TournamentDetails() {
 
           <Card className="p-7 flex flex-col gap-4">
             <div className="flex justify-between items-center">
-              <h2 className="m-0 text-xl font-bold">اللاعبون المسجلون</h2>
-              <span className="text-muted">{regs.length} لاعب</span>
+              <h2 className="m-0 text-xl font-bold">{tr("اللاعبون المسجلون", "Registered players")}</h2>
+              <span className="text-muted">{regs.length} {tr("لاعب", "Player")}</span>
             </div>
             {regs.length === 0 ? (
-              <p className="m-0 text-muted">كن أول من يسجّل!</p>
+              <p className="m-0 text-muted">{tr("كن أول من يسجّل!", "Be the first to register!")}</p>
             ) : (
               <div className="flex flex-wrap gap-2">
                 {regs.map((r) => (
@@ -133,9 +134,9 @@ export default function TournamentDetails() {
 
         {/* لوحة التسجيل */}
         <Card className={`p-6 flex flex-col gap-4 ${!registered && ["Open", "Closed"].includes(status) && (full || status === "Closed") ? "border-red-500/40" : ""}`}>
-          <h2 className="m-0 text-lg font-bold">التسجيل</h2>
+          <h2 className="m-0 text-lg font-bold">{tr("التسجيل", "Registration")}</h2>
           <div className="flex justify-between text-sm">
-            <span className="text-muted">المقاعد</span>
+            <span className="text-muted">{tr("المقاعد", "Seats")}</span>
             <span className="font-game font-bold">
               {t.registeredCount} / {t.maxParticipants}
             </span>
@@ -146,50 +147,50 @@ export default function TournamentDetails() {
 
           {t.bracketGenerated && (
             <Button variant="accent" to={`/tournaments/${id}/bracket`}>
-              عرض البراكت
+              {tr("عرض البراكت", "View bracket")}
             </Button>
           )}
 
-          {!user && status === "Open" && <Button to="/login">سجّل دخولك عشان تشارك</Button>}
-          {user && !isPlayer && status === "Open" && <Alert type="info">التسجيل في البطولات للاعبين فقط.</Alert>}
+          {!user && status === "Open" && <Button to="/login">{tr("سجّل دخولك عشان تشارك", "Log in to take part")}</Button>}
+          {user && !isPlayer && status === "Open" && <Alert type="info">{tr("التسجيل في البطولات للاعبين فقط.", "Only players can register for tournaments.")}</Alert>}
 
           {isPlayer && registered && (
             <>
               <div className="flex items-center justify-between">
-                <Badge color="green">أنت مسجّل ✓</Badge>
-                <span className="text-sm text-muted">منذ {formatDate(mine.registrationDate)}</span>
+                <Badge color="green">{tr("أنت مسجّل ✓", "You're registered ✓")}</Badge>
+                <span className="text-sm text-muted">{tr("منذ", "since")} {formatDate(mine.registrationDate)}</span>
               </div>
               {canWithdraw ? (
                 <>
                   <Button variant="danger-outline" disabled={busy} onClick={() => act("withdraw")}>
-                    الانسحاب من البطولة
+                    {tr("الانسحاب من البطولة", "Withdraw from tournament")}
                   </Button>
-                  <span className="text-[13px] text-muted">تقدر تنسحب لين يغلق التسجيل في {formatDate(t.registrationDeadline)}.</span>
+                  <span className="text-[13px] text-muted">{tr("تقدر تنسحب لين يغلق التسجيل في", "You can withdraw until registration closes on")} {formatDate(t.registrationDeadline)}.</span>
                 </>
               ) : (
-                <span className="text-[13px] text-muted">أُغلق التسجيل، فما يمديك تنسحب الحين.</span>
+                <span className="text-[13px] text-muted">{tr("أُغلق التسجيل، فما يمديك تنسحب الحين.", "Registration is closed, so you can't withdraw now.")}</span>
               )}
             </>
           )}
 
           {isPlayer && !registered && status === "Open" && !full && (
             <Button disabled={busy} onClick={() => act("register")}>
-              {busy ? "جاري التسجيل..." : "سجّل الآن"}
+              {busy ? tr("جاري التسجيل...", "Registering...") : tr("سجّل الآن", "Register now")}
             </Button>
           )}
 
           {isPlayer && !registered && (full || status !== "Open") && !["Completed", "Cancelled"].includes(status) && (
             <>
-              <Alert title={full ? "البطولة ممتلئة." : "التسجيل مغلق."}>
-                {full ? "اكتمل عدد المشاركين." : "انتهى موعد التسجيل في هذي البطولة. تابع البطولات المفتوحة الثانية."}
+              <Alert title={full ? tr("البطولة ممتلئة.", "Tournament full.") : tr("التسجيل مغلق.", "Registration closed.")}>
+                {full ? tr("اكتمل عدد المشاركين.", "The tournament has reached its maximum participants.") : tr("انتهى موعد التسجيل في هذي البطولة. تابع البطولات المفتوحة الثانية.", "The registration deadline for this tournament has passed. Check out the other open tournaments.")}
               </Alert>
               <Button variant="outline" disabled>
-                {full ? "البطولة ممتلئة" : "التسجيل مغلق"}
+                {full ? tr("البطولة ممتلئة", "Tournament full") : tr("التسجيل مغلق", "Registration closed")}
               </Button>
             </>
           )}
 
-          {status === "Cancelled" && <Alert title="البطولة ملغاة.">{t.cancelReason}</Alert>}
+          {status === "Cancelled" && <Alert title={tr("البطولة ملغاة.", "Tournament cancelled.")}>{t.cancelReason}</Alert>}
         </Card>
       </div>
     </div>

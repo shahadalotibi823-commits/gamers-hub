@@ -1,5 +1,6 @@
 import { globalMatchNumber, roundNameEn } from "../services/bracket";
 import { Icon, formatDate, formatTime, toDate } from "./ui";
+import { tr } from "../i18n";
 
 // عرض البراكت: يستخدمه الأدمن (مع الضغط على المباراة) واللاعبين (عرض فقط)
 export default function BracketView({ tournament, matches, onMatchClick, highlightId }) {
@@ -77,11 +78,11 @@ function MatchBox({ match: m, label, isFinal, highlight, source, onClick }) {
   };
 
   let footer;
-  if (isBye) footer = <span className="text-muted" dir="rtl">تأهل تلقائي</span>;
-  else if (done) footer = <span className="text-muted" dir="rtl">انتهت</span>;
-  else if (!m.player1Id || !m.player2Id) footer = <span className="text-muted" dir="rtl">بانتظار النتيجة</span>;
-  else if (hasDate) footer = <span className="text-accent" dir="rtl">{today ? `اليوم ${formatTime(m.matchDate)}` : formatDate(m.matchDate, true)}</span>;
-  else footer = <span className="text-amber-400" dir="rtl">بدون موعد</span>;
+  if (isBye) footer = <span className="text-muted" dir="auto">{tr("تأهل تلقائي", "Auto-advanced")}</span>;
+  else if (done) footer = <span className="text-muted" dir="auto">{tr("انتهت", "Finished")}</span>;
+  else if (!m.player1Id || !m.player2Id) footer = <span className="text-muted" dir="auto">{tr("بانتظار النتيجة", "Awaiting result")}</span>;
+  else if (hasDate) footer = <span className="text-accent" dir="auto">{today ? tr(`اليوم ${formatTime(m.matchDate)}`, `Today ${formatTime(m.matchDate)}`) : formatDate(m.matchDate, true)}</span>;
+  else footer = <span className="text-amber-400" dir="auto">{tr("بدون موعد", "Not scheduled")}</span>;
 
   const border = highlight || (hasDate && !done) ? "border-accent shadow-[0_0_24px_rgba(34,211,238,0.15)]" : isFinal ? "border-amber-500/60" : "border-line";
 

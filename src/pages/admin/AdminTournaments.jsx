@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { listTournaments, syncTournaments } from "../../services/db";
 import TournamentsTable from "./TournamentsTable";
 import { Button, Card, Icon, PageTitle, Spinner, Tabs } from "../../components/ui";
+import { tr } from "../../i18n";
 
 const FILTERS = {
   all: () => true,
@@ -22,18 +23,18 @@ export default function AdminTournaments() {
 
   return (
     <div>
-      <PageTitle title="البطولات">
+      <PageTitle title={tr("البطولات", "Tournaments")}>
         <Button to="/admin/tournaments/new">
-          <Icon name="plus" /> إنشاء بطولة
+          <Icon name="plus" /> {tr("إنشاء بطولة", "Create tournament")}
         </Button>
       </PageTitle>
       <Tabs
         active={tab}
         onChange={setTab}
         tabs={[
-          { id: "active", label: "النشطة", count: tournaments.filter(FILTERS.active).length },
-          { id: "done", label: "المنتهية والملغاة", count: tournaments.filter(FILTERS.done).length },
-          { id: "all", label: "الكل", count: tournaments.length },
+          { id: "active", label: tr("النشطة", "Active"), count: tournaments.filter(FILTERS.active).length },
+          { id: "done", label: tr("المنتهية والملغاة", "Completed & cancelled"), count: tournaments.filter(FILTERS.done).length },
+          { id: "all", label: tr("الكل", "All"), count: tournaments.length },
         ]}
       />
       <Card className="overflow-hidden pt-2">

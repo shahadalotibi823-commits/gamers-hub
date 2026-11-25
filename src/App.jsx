@@ -1,7 +1,8 @@
 // خريطة صفحات الموقع (Routes) وصلاحيات كل دور (NFR6)
-import { Route, Routes } from "react-router-dom";
+import { Route, Routes, useParams } from "react-router-dom";
 import { AdminLayout, MainLayout, ProtectedRoute } from "./components/Layouts";
 import { Button, Card } from "./components/ui";
+import { tr } from "./i18n";
 
 // الصفحات العامة (عائشة)
 import Home from "./pages/Home";
@@ -36,8 +37,8 @@ function NotFound() {
   return (
     <Card className="p-12 text-center flex flex-col items-center gap-4">
       <h1 className="m-0 font-game text-6xl text-primary-soft">404</h1>
-      <p className="m-0 text-muted">الصفحة غير موجودة.</p>
-      <Button to="/">الرئيسية</Button>
+      <p className="m-0 text-muted">{tr("الصفحة غير موجودة.", "Page not found.")}</p>
+      <Button to="/">{tr("الرئيسية", "Home")}</Button>
     </Card>
   );
 }
@@ -84,9 +85,9 @@ export default function App() {
           <Route path="/admin/requests" element={<ManagerRequests />} />
           <Route path="/admin/players" element={<BrowsePlayers />} />
           <Route path="/admin/tournaments" element={<AdminTournaments />} />
-          <Route path="/admin/tournaments/new" element={<TournamentForm />} />
+          <Route path="/admin/tournaments/new" element={<TournamentFormRoute />} />
           <Route path="/admin/tournaments/:id" element={<ManageRegistrations />} />
-          <Route path="/admin/tournaments/:id/edit" element={<TournamentForm />} />
+          <Route path="/admin/tournaments/:id/edit" element={<TournamentFormRoute />} />
           <Route path="/admin/tournaments/:id/bracket" element={<AdminBracket />} />
           <Route path="/admin/tournaments/:id/matches/:matchId/schedule" element={<ScheduleMatch />} />
           <Route path="/admin/tournaments/:id/matches/:matchId/result" element={<EnterResult />} />
@@ -94,4 +95,10 @@ export default function App() {
       </Route>
     </Routes>
   );
+}
+
+// key جديد لكل بطولة عشان النموذج يبدأ من الصفر لما ننتقل من التعديل للإنشاء
+function TournamentFormRoute() {
+  const { id } = useParams();
+  return <TournamentForm key={id || "new"} />;
 }

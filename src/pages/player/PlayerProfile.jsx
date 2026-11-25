@@ -6,6 +6,7 @@ import { useAuth } from "../../context/AuthContext";
 import { describeGame, getContact, getGames, getPlayer, getPlayerHistory } from "../../services/db";
 import { placementLabel } from "../../services/bracket";
 import { Avatar, Badge, Button, Card, Icon, Spinner, formatDate } from "../../components/ui";
+import { cityLabel, tr } from "../../i18n";
 
 // يحول رابط يوتيوب لرابط يمكن عرضه داخل الصفحة
 function youtubeEmbed(url = "") {
@@ -18,6 +19,7 @@ export default function PlayerProfile() {
   const { user } = useAuth();
   const playerId = id || user?.uid;
   const isOwn = user?.uid === playerId;
+  const onMyPage = !id; // صفحة /me (بروفايلي)
   const canSeeContact = isOwn || user?.role === "Admin" || (user?.role === "TeamManager" && user.approvalStatus === "Approved");
 
   const [data, setData] = useState(null);
@@ -42,7 +44,7 @@ export default function PlayerProfile() {
   }, [playerId, canSeeContact]);
 
   if (!data) return <Spinner />;
-  if (data.notFound) return <Card className="p-10 text-center text-muted">اللاعب غير موجود.</Card>;
+  if (data.notFound) return <Card className="p-10 text-center text-muted">{tr("اللاعب غير موجود.", "Player not found.")}</Card>;
 
   const { player, games, history, contact } = data;
   const finished = history.filter((h) => h.tournament.status === "Completed");
@@ -66,7 +68,7 @@ export default function PlayerProfile() {
     <div className="flex flex-col gap-6">
       {user?.role === "TeamManager" && (
         <Link to="/manager/search" className="text-accent flex items-center gap-1 self-start">
-          <Icon name="arrowRight" size={16} /> رجوع لنتائج البحث
+          <Icon name="arrowRight" size={16} /> {tr("رجوع لنتائج البحث", "Back to search results")}
         </Link>
       )}
 
@@ -77,44 +79,44 @@ export default function PlayerProfile() {
           <div className="flex flex-col gap-2">
             <div className="flex flex-wrap items-center gap-3">
               <h1 className="m-0 font-game text-4xl font-bold">{player.gamerTag}</h1>
-              {player.available && <Badge color="green">متاح للانضمام لفريق</Badge>}
+              {player.available && <Badge color="green">{tr("متاح للانضمام لفريق", "Available to join a team")}</Badge>}
             </div>
             <p className="m-0 text-muted">
-              {[player.fullName, player.city, player.age && `${player.age} سنة`].filter(Boolean).join(" · ")}
+              {[player.fullName, cityLabel(player.city), player.age && tr(`${player.age} سنة`, `${player.age} yrs`)].filter(Boolean).join(" · ")}
             </p>
             {player.bio && <p className="m-0 max-w-2xl leading-loose">{player.bio}</p>}
           </div>
         </div>
         {isOwn ? (
           <div className="flex flex-col gap-2">
-            <Button to="/me/edit">تعديل البروفايل</Button>
+            <Button to="/me/edit">{tr("تعديل البروفايل", "Edit Profile")}</Button>
             <Button variant="outline" onClick={() => copy(`${window.location.origin}/players/${playerId}`, "link")}>
-              {copied === "link" ? "تم النسخ ✓" : "نسخ رابط البروفايل"}
+              {copied === "link" ? tr("تم النسخ ✓", "Copied ✓") : tr("نسخ رابط البروفايل", "Copy profile link")}
             </Button>
           </div>
         ) : (
           <div className="flex gap-8 text-center">
-            <Stat value={history.length} label="بطولات" color="text-accent" />
-            <Stat value={firstPlaces} label="مركز أول" color="text-amber-400" />
-            <Stat value={wins} label="مباريات فاز فيها" />
+            <Stat value={history.length} label={tr("بطولات", "Tournaments")} color="text-accent" />
+            <Stat value={firstPlaces} label={tr("مركز أول", "1st places")} color="text-amber-400" />
+            <Stat value={wins} label={tr("مباريات فاز فيها", "Matches won")} />
           </div>
         )}
       </div>
 
       {isOwn && (
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <StatCard label="بطولات شارك فيها" value={history.length} color="text-accent" />
-          <StatCard label="مراكز أولى" value={firstPlaces} color="text-amber-400" />
-          <StatCard label="مباريات فاز فيها" value={wins} extra={played ? `/ ${played}` : ""} />
-          <StatCard label="نسبة الفوز" value={`${winRate}%`} color="text-green-400" />
+          <StatCard label={tr("بطولات شارك فيها", "Tournaments played")} value={history.length} color="text-accent" />
+          <StatCard label={tr("مراكز أولى", "First places")} value={firstPlaces} color="text-amber-400" />
+          <StatCard label={tr("مباريات فاز فيها", "Matches won")} value={wins} extra={played ? `/ ${played}` : ""} />
+          <StatCard label={tr("نسبة الفوز", "Win rate")} value={`${winRate}%`} color="text-green-400" />
         </div>
       )}
 
       <div className="grid lg:grid-cols-[1fr_320px] gap-6 items-start">
         {/* نتائج البطولات */}
         <Card className="p-6 flex flex-col gap-4">
-          <h2 className="m-0 text-xl font-bold">نتائج البطولات</h2>
-          {history.length === 0 && <p className="m-0 text-muted">ما شارك في بطولات للحين.</p>}
+          <h2 className="m-0 text-xl font-bold">{tr("نتائج البطولات", "Tournament results")}</h2>
+          {history.length === 0 && <p className="m-0 text-muted">{tr("ما شارك في بطولات للحين.", "Hasn't played in any tournaments yet.")}</p>}
           {history.map(({ tournament: t, registration: r }) => {
             const place = r.finalPlacement;
             const running = t.status !== "Completed";
@@ -127,12 +129,12 @@ export default function PlayerProfile() {
                   <div>
                     <div className="font-bold">{t.name}</div>
                     <div className="text-sm text-muted">
-                      {t.gameName} · {running ? "جارية الحين" : formatDate(t.startDate)}
+                      {t.gameName} · {running ? tr("جارية الحين", "In progress now") : formatDate(t.startDate)}
                     </div>
                   </div>
                 </div>
                 <span className={`font-bold ${place === 1 ? "text-amber-400" : running ? "text-blue-300" : place === 2 ? "" : "text-muted"}`}>
-                  {running ? (place ? placementLabel(place) : "مستمر") : placementLabel(place) || "—"}
+                  {running ? (place ? placementLabel(place) : tr("مستمر", "Ongoing")) : placementLabel(place) || "—"}
                 </span>
               </div>
             );
@@ -142,8 +144,8 @@ export default function PlayerProfile() {
         <div className="flex flex-col gap-6">
           {/* الألعاب والرانك */}
           <Card className="p-6 flex flex-col gap-3">
-            <h2 className="m-0 text-xl font-bold">الألعاب والرانك</h2>
-            {player.games.length === 0 && <p className="m-0 text-muted">ما أضاف ألعاب للحين.</p>}
+            <h2 className="m-0 text-xl font-bold">{tr("الألعاب والرانك", "Games & Ranks")}</h2>
+            {player.games.length === 0 && <p className="m-0 text-muted">{tr("ما أضاف ألعاب للحين.", "No games added yet.")}</p>}
             {player.games.map((g) => {
               const d = describeGame(games, g.gameId, g.rankId);
               return (
@@ -155,29 +157,56 @@ export default function PlayerProfile() {
             })}
           </Card>
 
-          {/* بيانات التواصل — للمدير المعتمد فقط (FR-M4) */}
-          {canSeeContact && contact && !isOwn ? (
+          {/* بروفايلي: اللاعب يشوف بيانات تواصله اللي تظهر للمدراء */}
+          {onMyPage && (
             <Card className="p-6 flex flex-col gap-3">
-              <div className="flex items-center justify-between">
-                <h2 className="m-0 text-xl font-bold">بيانات التواصل</h2>
-                <Badge color="green">للمدراء المعتمدين</Badge>
+              <div className="flex flex-col items-start gap-2">
+                <h2 className="m-0 text-xl font-bold">{tr("بيانات التواصل", "Contact details")}</h2>
+                <Badge color="green" wrap>
+                  <Icon name="lock" size={14} className="me-1 shrink-0" />
+                  {tr("تظهر للمدراء المعتمدين فقط", "Visible to approved managers only")}
+                </Badge>
               </div>
               {contactText ? (
                 <>
                   {contact.discord && <ContactRow label="Discord" value={contact.discord} />}
                   {contact.x && <ContactRow label="X" value={contact.x} />}
-                  {contact.email && <ContactRow label="البريد" value={contact.email} />}
-                  <Button onClick={() => copy(contactText, "contact")}>{copied === "contact" ? "تم النسخ ✓" : "نسخ بيانات التواصل"}</Button>
+                  {contact.email && <ContactRow label={tr("البريد", "Email")} value={contact.email} />}
                 </>
               ) : (
-                <p className="m-0 text-muted">اللاعب ما أضاف بيانات تواصل.</p>
+                <p className="m-0 text-muted leading-loose">
+                  {tr("ما أضفت بيانات تواصل للحين، والمدراء ما يقدرون يتواصلون معك.", "You haven't added contact details yet, so managers can't reach you.")}{" "}
+                  <Link to="/me/edit" className="text-accent font-semibold">
+                    {tr("أضفها من تعديل البروفايل", "Add them in Edit Profile")}
+                  </Link>
+                </p>
+              )}
+            </Card>
+          )}
+
+          {/* بيانات التواصل — للمدير المعتمد فقط (FR-M4) */}
+          {canSeeContact && contact && !isOwn ? (
+            <Card className="p-6 flex flex-col gap-3">
+              <div className="flex items-center justify-between">
+                <h2 className="m-0 text-xl font-bold">{tr("بيانات التواصل", "Contact details")}</h2>
+                <Badge color="green">{tr("للمدراء المعتمدين", "For approved managers")}</Badge>
+              </div>
+              {contactText ? (
+                <>
+                  {contact.discord && <ContactRow label="Discord" value={contact.discord} />}
+                  {contact.x && <ContactRow label="X" value={contact.x} />}
+                  {contact.email && <ContactRow label={tr("البريد", "Email")} value={contact.email} />}
+                  <Button onClick={() => copy(contactText, "contact")}>{copied === "contact" ? tr("تم النسخ ✓", "Copied ✓") : tr("نسخ بيانات التواصل", "Copy contact details")}</Button>
+                </>
+              ) : (
+                <p className="m-0 text-muted">{tr("اللاعب ما أضاف بيانات تواصل.", "This player hasn't added contact details.")}</p>
               )}
             </Card>
           ) : (
             !canSeeContact && (
               <div className="rounded-2xl border border-dashed border-line p-5 flex items-center gap-3 text-muted text-sm leading-loose">
                 <Icon name="lock" size={20} className="shrink-0" />
-                بيانات التواصل مخفية، وتظهر فقط لمدراء الفرق المعتمدين.
+                {tr("بيانات التواصل مخفية، وتظهر فقط لمدراء الفرق المعتمدين.", "Contact details are hidden and only visible to approved team managers.")}
               </div>
             )
           )}
@@ -185,9 +214,9 @@ export default function PlayerProfile() {
           {/* الهايلايت */}
           {player.highlightsUrl && (
             <Card className="p-6 flex flex-col gap-4">
-              <h2 className="m-0 text-xl font-bold">الهايلايت</h2>
+              <h2 className="m-0 text-xl font-bold">{tr("الهايلايت", "Highlights")}</h2>
               {embed ? (
-                <iframe src={embed} title="الهايلايت" className="w-full aspect-video rounded-xl border border-line" allowFullScreen />
+                <iframe src={embed} title={tr("الهايلايت", "Highlights")} className="w-full aspect-video rounded-xl border border-line" allowFullScreen />
               ) : (
                 <a href={player.highlightsUrl} target="_blank" rel="noreferrer" className="aspect-video rounded-xl border border-line bg-bg grid place-items-center">
                   <span className="h-14 w-14 rounded-full bg-primary/30 grid place-items-center text-white">
@@ -196,7 +225,7 @@ export default function PlayerProfile() {
                 </a>
               )}
               <a href={player.highlightsUrl} target="_blank" rel="noreferrer" className="h-11 rounded-xl border border-accent text-accent font-semibold grid place-items-center">
-                مشاهدة المقطع
+                {tr("مشاهدة المقطع", "Watch video")}
               </a>
             </Card>
           )}

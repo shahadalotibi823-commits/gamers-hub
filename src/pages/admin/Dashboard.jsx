@@ -5,6 +5,7 @@ import { countPlayers, getPendingMatches, listManagerRequests, listTournaments, 
 import { roundName } from "../../services/bracket";
 import TournamentsTable from "./TournamentsTable";
 import { Button, Card, Icon, Spinner, formatTime, toDate } from "../../components/ui";
+import { locale, tr } from "../../i18n";
 
 export default function Dashboard() {
   const [data, setData] = useState(null);
@@ -34,29 +35,29 @@ export default function Dashboard() {
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="m-0 text-4xl font-bold">أهلًا، الأدمن</h1>
+          <h1 className="m-0 text-4xl font-bold">{tr("أهلًا، الأدمن", "Welcome, Admin")}</h1>
           <p className="mt-2 mb-0 text-muted">
-            {new Date().toLocaleDateString("ar-SA-u-ca-gregory-nu-latn", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
+            {new Date().toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
           </p>
         </div>
         <Button to="/admin/tournaments/new">
-          <Icon name="plus" /> إنشاء بطولة
+          <Icon name="plus" /> {tr("إنشاء بطولة", "Create tournament")}
         </Button>
       </div>
 
       <div className="grid grid-cols-2 xl:grid-cols-4 gap-4">
-        <StatCard label="البطولات النشطة" value={active.length} footer={`${openCount} مفتوحة للتسجيل`} footerCls="text-green-400" />
-        <StatCard label="طلبات مدراء معلقة" value={pendingRequests} valueCls="text-amber-400" footer="مراجعة الطلبات ←" to="/admin/requests" highlight={pendingRequests > 0} />
-        <StatCard label="اللاعبون المسجلون" value={players} footer="على المنصة" />
-        <StatCard label="مباريات تنتظر نتيجة" value={pending.length} valueCls="text-accent" footer="إدخال النتائج ←" to={pending[0] ? `/admin/tournaments/${pending[0].tournament.id}/bracket` : null} />
+        <StatCard label={tr("البطولات النشطة", "Active tournaments")} value={active.length} footer={tr(`${openCount} مفتوحة للتسجيل`, `${openCount} open for registration`)} footerCls="text-green-400" />
+        <StatCard label={tr("طلبات مدراء معلقة", "Pending manager requests")} value={pendingRequests} valueCls="text-amber-400" footer={tr("مراجعة الطلبات ←", "Review requests →")} to="/admin/requests" highlight={pendingRequests > 0} />
+        <StatCard label={tr("اللاعبون المسجلون", "Registered players")} value={players} footer={tr("على المنصة", "on the platform")} />
+        <StatCard label={tr("مباريات تنتظر نتيجة", "Matches awaiting results")} value={pending.length} valueCls="text-accent" footer={tr("إدخال النتائج ←", "Enter results →")} to={pending[0] ? `/admin/tournaments/${pending[0].tournament.id}/matches/${pending[0].id}/result` : "/admin/tournaments"} />
       </div>
 
       <div className="grid xl:grid-cols-[1fr_300px] gap-6 items-start">
         <Card className="overflow-hidden">
           <div className="flex justify-between items-center px-6 pt-6 pb-2">
-            <h2 className="m-0 text-xl font-bold">البطولات</h2>
+            <h2 className="m-0 text-xl font-bold">{tr("البطولات", "Tournaments")}</h2>
             <Link to="/admin/tournaments" className="text-accent text-sm">
-              عرض الكل
+              {tr("عرض الكل", "View all")}
             </Link>
           </div>
           <TournamentsTable tournaments={tournaments.slice(0, 6)} />
@@ -64,10 +65,10 @@ export default function Dashboard() {
 
         <Card className="p-6 flex flex-col gap-3">
           <div className="flex justify-between items-center">
-            <h2 className="m-0 text-xl font-bold">مباريات اليوم</h2>
+            <h2 className="m-0 text-xl font-bold">{tr("مباريات اليوم", "Today's matches")}</h2>
             <span className="rounded-full bg-blue-500/15 text-blue-300 px-2.5 text-sm font-game font-bold">{todayMatches.length}</span>
           </div>
-          {todayMatches.length === 0 && <p className="m-0 text-muted text-sm">ما فيه مباريات مجدولة اليوم.</p>}
+          {todayMatches.length === 0 && <p className="m-0 text-muted text-sm">{tr("ما فيه مباريات مجدولة اليوم.", "No matches scheduled today.")}</p>}
           {todayMatches.map((m) => (
             <Link key={`${m.tournament.id}-${m.id}`} to={`/admin/tournaments/${m.tournament.id}/matches/${m.id}/result`} className="rounded-xl bg-bg px-4 py-3 flex justify-between gap-2 hover:ring-1 hover:ring-primary">
               <div>

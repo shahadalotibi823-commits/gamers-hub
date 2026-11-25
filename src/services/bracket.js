@@ -2,6 +2,7 @@
 // FR-A4.1 توليد الجدول تلقائيًا   FR-A4.2 إضافة الـ Byes   FR-A5.2 تقدّم الفائز
 import { BracketsManager } from "brackets-manager";
 import { InMemoryDatabase } from "brackets-memory-db";
+import { tr } from "../i18n";
 
 // أقرب رقم من قوى العدد 2 (4، 8، 16 ...) يساوي أو أكبر من عدد اللاعبين
 export function bracketSize(count) {
@@ -88,10 +89,10 @@ export function loserPlacement(roundNumber, totalRounds) {
 
 export function roundName(roundNumber, totalRounds) {
   const fromEnd = totalRounds - roundNumber;
-  if (fromEnd === 0) return "النهائي";
-  if (fromEnd === 1) return "نصف النهائي";
-  if (fromEnd === 2) return "ربع النهائي";
-  return `دور الـ ${2 ** (fromEnd + 1)}`;
+  if (fromEnd === 0) return tr("النهائي", "Final");
+  if (fromEnd === 1) return tr("نصف النهائي", "Semi-final");
+  if (fromEnd === 2) return tr("ربع النهائي", "Quarter-final");
+  return tr(`دور الـ ${2 ** (fromEnd + 1)}`, `Round of ${2 ** (fromEnd + 1)}`);
 }
 
 export function roundNameEn(roundNumber, totalRounds) {
@@ -103,11 +104,11 @@ export function roundNameEn(roundNumber, totalRounds) {
 }
 
 export function placementLabel(placement) {
-  if (placement === 1) return "المركز الأول";
-  if (placement === 2) return "المركز الثاني";
-  if (placement === 3) return "نصف النهائي";
-  if (placement === 5) return "ربع النهائي";
-  if (placement) return `دور الـ ${(placement - 1) * 2}`;
+  if (placement === 1) return tr("المركز الأول", "1st place");
+  if (placement === 2) return tr("المركز الثاني", "2nd place");
+  if (placement === 3) return tr("نصف النهائي", "Semi-final");
+  if (placement === 5) return tr("ربع النهائي", "Quarter-final");
+  if (placement) return tr(`دور الـ ${(placement - 1) * 2}`, `Round of ${(placement - 1) * 2}`);
   return null;
 }
 

@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { effectiveStatus, getGames, listTournaments } from "../../services/db";
 import TournamentCard from "../../components/TournamentCard";
 import { Card, PageTitle, Spinner, Tabs } from "../../components/ui";
+import { tr } from "../../i18n";
 
 const GROUPS = {
   open: ["Open"],
@@ -31,20 +32,20 @@ export default function Tournaments() {
 
   return (
     <div className="flex flex-col gap-2">
-      <PageTitle title="البطولات" subtitle="سجّل في البطولات المفتوحة وتابع اللي شاركت فيها." />
+      <PageTitle title={tr("البطولات", "Tournaments")} subtitle={tr("سجّل في البطولات المفتوحة وتابع اللي شاركت فيها.", "Register for open tournaments and follow the ones you've joined.")} />
 
       <div className="flex flex-wrap items-center justify-between gap-4">
         <Tabs
           active={tab}
           onChange={setTab}
           tabs={[
-            { id: "open", label: "مفتوحة", count: byGame.filter((t) => inGroup(t, "open")).length },
-            { id: "live", label: "جارية", count: byGame.filter((t) => inGroup(t, "live")).length },
-            { id: "done", label: "منتهية", count: byGame.filter((t) => inGroup(t, "done")).length },
+            { id: "open", label: tr("مفتوحة", "Open"), count: byGame.filter((t) => inGroup(t, "open")).length },
+            { id: "live", label: tr("جارية", "Ongoing"), count: byGame.filter((t) => inGroup(t, "live")).length },
+            { id: "done", label: tr("منتهية", "Completed"), count: byGame.filter((t) => inGroup(t, "done")).length },
           ]}
         />
         <select className="input w-44 h-11 mb-6" value={gameId} onChange={(e) => setGameId(e.target.value)}>
-          <option value="">كل الألعاب</option>
+          <option value="">{tr("كل الألعاب", "All games")}</option>
           {games.map((g) => (
             <option key={g.id} value={g.id}>
               {g.gameName}
@@ -54,7 +55,7 @@ export default function Tournaments() {
       </div>
 
       {list.length === 0 ? (
-        <Card className="p-10 text-center text-muted">ما فيه بطولات هنا حاليًا.</Card>
+        <Card className="p-10 text-center text-muted">{tr("ما فيه بطولات هنا حاليًا.", "No tournaments here right now.")}</Card>
       ) : (
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {list.map((t) => (

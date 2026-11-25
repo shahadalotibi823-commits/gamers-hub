@@ -10,6 +10,7 @@ import {
   withdrawFromTournament,
 } from "../../services/db";
 import { Alert, Badge, Button, Card, Spinner, StatusBadge, formatDate } from "../../components/ui";
+import { tr } from "../../i18n";
 
 export default function ManageRegistrations() {
   const { id } = useParams();
@@ -38,7 +39,7 @@ export default function ManageRegistrations() {
   async function closeAndGenerate() {
     setError("");
     if (tooFew) {
-      setError(`عدد المشاركين (${regs.length}) أقل من الحد الأدنى (${t.minParticipants}). انتظر تسجيل لاعبين أكثر أو عدّل الحد الأدنى من صفحة التعديل.`);
+      setError(tr(`عدد المشاركين (${regs.length}) أقل من الحد الأدنى (${t.minParticipants}). انتظر تسجيل لاعبين أكثر أو عدّل الحد الأدنى من صفحة التعديل.`, `Participants (${regs.length}) are below the minimum (${t.minParticipants}). Wait for more players or lower the minimum from the edit page.`));
       return;
     }
     setBusy(true);
@@ -47,7 +48,7 @@ export default function ManageRegistrations() {
       await generateBracket({ ...t, status: "Closed" });
       navigate(`/admin/tournaments/${id}/bracket`);
     } catch {
-      setError("صار خطأ أثناء توليد البراكت، حاول مرة ثانية.");
+      setError(tr("صار خطأ أثناء توليد البراكت، حاول مرة ثانية.", "Something went wrong while generating the bracket, please try again."));
       setBusy(false);
     }
   }
@@ -58,7 +59,7 @@ export default function ManageRegistrations() {
       await withdrawFromTournament(id, playerId);
       load();
     } catch {
-      setError("ما قدرنا نزيل اللاعب.");
+      setError(tr("ما قدرنا نزيل اللاعب.", "Couldn't remove the player."));
     }
     setBusy(false);
   }
@@ -67,7 +68,7 @@ export default function ManageRegistrations() {
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <div className="text-sm text-muted">البطولات / {t.name}</div>
+          <div className="text-sm text-muted">{tr("البطولات /", "Tournaments /")} {t.name}</div>
           <div className="flex items-center gap-3 mt-1">
             <h1 className="m-0 text-4xl font-bold">{t.name}</h1>
             <StatusBadge status={status} />
@@ -76,61 +77,61 @@ export default function ManageRegistrations() {
         <div className="flex gap-3">
           {t.status === "Open" && (
             <Button variant="outline" to={`/admin/tournaments/${id}/edit`}>
-              تعديل
+              {tr("تعديل", "Edit")}
             </Button>
           )}
           {canChange && (
             <Button onClick={closeAndGenerate} disabled={busy}>
-              {busy ? "جاري التوليد..." : "إغلاق التسجيل وتوليد البراكت"}
+              {busy ? tr("جاري التوليد...", "Generating...") : tr("إغلاق التسجيل وتوليد البراكت", "Close registration & generate bracket")}
             </Button>
           )}
-          {t.bracketGenerated && <Button to={`/admin/tournaments/${id}/bracket`}>عرض البراكت</Button>}
+          {t.bracketGenerated && <Button to={`/admin/tournaments/${id}/bracket`}>{tr("عرض البراكت", "View bracket")}</Button>}
         </div>
       </div>
 
-      {error && <Alert title="ما تقدر تغلق التسجيل الحين.">{error}</Alert>}
-      {t.status === "Cancelled" && <Alert title="البطولة ملغاة.">{t.cancelReason}</Alert>}
+      {error && <Alert title={tr("ما تقدر تغلق التسجيل الحين.", "You can't close registration yet.")}>{error}</Alert>}
+      {t.status === "Cancelled" && <Alert title={tr("البطولة ملغاة.", "Tournament cancelled.")}>{t.cancelReason}</Alert>}
 
       <Card className="p-6 grid grid-cols-2 md:grid-cols-4 gap-6">
         <div>
-          <div className="text-sm text-muted">المسجلون</div>
+          <div className="text-sm text-muted">{tr("المسجلون", "Registered")}</div>
           <div className="mt-1 font-game font-bold">
             <span className={`text-3xl ${tooFew ? "text-red-400" : "text-accent"}`}>{t.registeredCount}</span>
             <span className="text-muted text-lg"> / {t.maxParticipants}</span>
           </div>
         </div>
         <div>
-          <div className="text-sm text-muted">الحد الأدنى</div>
+          <div className="text-sm text-muted">{tr("الحد الأدنى", "Minimum")}</div>
           <div className="mt-1 font-game font-bold text-3xl">{t.minParticipants}</div>
         </div>
         <div>
-          <div className="text-sm text-muted">{t.status === "Open" ? "يغلق التسجيل تلقائيًا" : "أغلق التسجيل"}</div>
+          <div className="text-sm text-muted">{t.status === "Open" ? tr("يغلق التسجيل تلقائيًا", "Registration closes automatically") : tr("أغلق التسجيل", "Registration closed")}</div>
           <div className="mt-2 font-bold">{formatDate(t.registrationDeadline, true)}</div>
         </div>
         <div>
-          <div className="text-sm text-muted">اللعبة</div>
+          <div className="text-sm text-muted">{tr("اللعبة", "Game")}</div>
           <div className="mt-2 font-game font-bold text-xl">{t.gameName}</div>
         </div>
       </Card>
 
       <Card className="overflow-hidden">
         <div className="flex justify-between items-center px-6 pt-6 pb-2">
-          <h2 className="m-0 text-xl font-bold">اللاعبون المسجلون</h2>
+          <h2 className="m-0 text-xl font-bold">{tr("اللاعبون المسجلون", "Registered players")}</h2>
           <button type="button" onClick={load} className="text-sm text-muted hover:text-ink cursor-pointer">
-            تحديث
+            {tr("تحديث", "Refresh")}
           </button>
         </div>
         {regs.length === 0 ? (
-          <p className="m-0 px-6 pb-6 text-muted">ما سجّل أحد للحين.</p>
+          <p className="m-0 px-6 pb-6 text-muted">{tr("ما سجّل أحد للحين.", "No one has registered yet.")}</p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-right border-collapse min-w-[560px]">
+            <table className="w-full text-start border-collapse [&_th]:text-start min-w-[560px]">
               <thead>
                 <tr className="text-sm text-muted">
                   <th className="font-medium px-6 py-3">#</th>
-                  <th className="font-medium px-6 py-3">اللاعب</th>
-                  <th className="font-medium px-6 py-3">الرانك</th>
-                  <th className="font-medium px-6 py-3">تاريخ التسجيل</th>
+                  <th className="font-medium px-6 py-3">{tr("اللاعب", "Player")}</th>
+                  <th className="font-medium px-6 py-3">{tr("الرانك", "Rank")}</th>
+                  <th className="font-medium px-6 py-3">{tr("تاريخ التسجيل", "Registered on")}</th>
                   <th className="px-6 py-3" />
                 </tr>
               </thead>
@@ -143,10 +144,10 @@ export default function ManageRegistrations() {
                       <Badge>{r.rankName}</Badge>
                     </td>
                     <td className="px-6 py-4 text-muted">{formatDate(r.registrationDate)}</td>
-                    <td className="px-6 py-4 text-left">
+                    <td className="px-6 py-4 text-end">
                       {canChange && (
                         <Button variant="outline" className="h-9 px-4 text-sm" disabled={busy} onClick={() => remove(r.playerId)}>
-                          إزالة
+                          {tr("إزالة", "Remove")}
                         </Button>
                       )}
                     </td>
@@ -157,7 +158,7 @@ export default function ManageRegistrations() {
           </div>
         )}
         {t.maxParticipants > regs.length && canChange && (
-          <p className="m-0 border-t border-line py-4 text-center text-sm text-muted">{t.maxParticipants - regs.length} مقعد متبقي</p>
+          <p className="m-0 border-t border-line py-4 text-center text-sm text-muted">{t.maxParticipants - regs.length} {tr("مقعد متبقي", "seats left")}</p>
         )}
       </Card>
     </div>

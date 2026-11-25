@@ -1,6 +1,7 @@
 // الإطار المشترك لصفحات الدخول والتسجيل واستعادة كلمة المرور
 import { Link } from "react-router-dom";
-import { Logo } from "../../components/ui";
+import { LangToggle, Logo } from "../../components/ui";
+import { tr } from "../../i18n";
 
 export default function AuthShell({ topText, topLink, topLinkTo, children, side = true }) {
   return (
@@ -8,14 +9,17 @@ export default function AuthShell({ topText, topLink, topLinkTo, children, side 
       <header className="border-b border-line">
         <nav className="max-w-7xl mx-auto px-4 md:px-6 py-4 flex items-center justify-between gap-4">
           <Logo height={50} />
-          {topText && (
-            <span className="text-[15px] text-muted">
-              {topText}{" "}
-              <Link to={topLinkTo} className="text-accent font-semibold">
-                {topLink}
-              </Link>
-            </span>
-          )}
+          <div className="flex items-center gap-4">
+            {topText && (
+              <span className="text-sm sm:text-[15px] text-muted">
+                {topText}{" "}
+                <Link to={topLinkTo} className="text-accent font-semibold">
+                  {topLink}
+                </Link>
+              </span>
+            )}
+            <LangToggle />
+          </div>
         </nav>
       </header>
       <main className="flex-1 w-full max-w-7xl mx-auto px-4 md:px-6 py-12 md:py-16 flex flex-wrap items-center gap-16">
@@ -42,17 +46,17 @@ function SidePreview() {
   return (
     <div className="hidden lg:flex flex-[1_1_520px] flex-col gap-8">
       <div className="flex flex-col gap-3">
-        <span className="text-accent font-semibold">نافس · اثبت مستواك · ينشافك المدراء</span>
+        <span className="text-accent font-semibold">{tr("نافس · اثبت مستواك · ينشافك المدراء", "Compete · Prove your level · Get seen by managers")}</span>
         <h2 className="m-0 text-4xl font-bold leading-snug">
-          كل مباراة تلعبها
+          {tr("كل مباراة تلعبها", "Every match you play")}
           <br />
-          تنضاف لسجلّك.
+          {tr("تنضاف لسجلّك.", "goes on your record.")}
         </h2>
       </div>
       <div className="bg-surface-2 border border-line rounded-2xl p-7 flex flex-col gap-5">
         <div className="flex justify-between items-center">
-          <span className="font-semibold">بطولة الشتاء للهواة</span>
-          <span className="rounded-full bg-blue-500/15 text-blue-300 px-3 py-1 text-[13px] font-semibold">جارية</span>
+          <span className="font-semibold">{tr("بطولة الشتاء للهواة", "Winter Amateur Cup")}</span>
+          <span className="rounded-full bg-blue-500/15 text-blue-300 px-3 py-1 text-[13px] font-semibold">{tr("جارية", "Ongoing")}</span>
         </div>
         <div dir="ltr" className="flex items-center gap-5">
           <div className="flex-1 flex flex-col gap-3">
@@ -66,7 +70,7 @@ function SidePreview() {
           <div className="flex-1 flex flex-col gap-3">
             <span className="text-xs text-muted font-game tracking-wider">SEMI-FINAL</span>
             {box([["ShadowX", "–"], ["Falcon_SA", "–"]], true)}
-            <span className="text-[13px] text-accent" dir="rtl">الخميس 9:00 م</span>
+            <span className="text-[13px] text-accent" dir="auto">{tr("الخميس 9:00 م", "Thu 9:00 PM")}</span>
           </div>
         </div>
       </div>

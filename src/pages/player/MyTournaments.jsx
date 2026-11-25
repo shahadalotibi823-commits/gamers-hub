@@ -4,6 +4,7 @@ import { useAuth } from "../../context/AuthContext";
 import { getMatches, getMyRegistration, getPlayer, getTournament } from "../../services/db";
 import { placementLabel, roundName } from "../../services/bracket";
 import { Badge, Button, Card, Spinner, StatusBadge, Tabs, formatDate, toDate } from "../../components/ui";
+import { tr } from "../../i18n";
 
 export default function MyTournaments() {
   const { user } = useAuth();
@@ -48,7 +49,7 @@ export default function MyTournaments() {
 
   return (
     <div className="flex flex-col gap-8">
-      <h1 className="m-0 text-4xl font-bold">بطولاتي</h1>
+      <h1 className="m-0 text-4xl font-bold">{tr("بطولاتي", "My Tournaments")}</h1>
 
       {upcoming && <NextMatch match={upcoming} me={user.uid} now={now} />}
 
@@ -57,14 +58,14 @@ export default function MyTournaments() {
           active={tab}
           onChange={setTab}
           tabs={[
-            { id: "current", label: "الحالية", count: current.length },
-            { id: "previous", label: "السابقة", count: previous.length },
+            { id: "current", label: tr("الحالية", "Current"), count: current.length },
+            { id: "previous", label: tr("السابقة", "Past"), count: previous.length },
           ]}
         />
         {shown.length === 0 ? (
           <Card className="p-10 text-center text-muted flex flex-col items-center gap-4">
-            {tab === "current" ? "ما أنت مسجّل في بطولات حالية." : "ما عندك بطولات سابقة للحين."}
-            {tab === "current" && <Button to="/tournaments">تصفح البطولات</Button>}
+            {tab === "current" ? tr("ما أنت مسجّل في بطولات حالية.", "You're not registered in any current tournaments.") : tr("ما عندك بطولات سابقة للحين.", "You don't have any past tournaments yet.")}
+            {tab === "current" && <Button to="/tournaments">{tr("تصفح البطولات", "Browse tournaments")}</Button>}
           </Card>
         ) : (
           <div className="flex flex-col gap-5">
@@ -89,7 +90,7 @@ function NextMatch({ match: m, me, now }) {
   return (
     <div className="rounded-2xl border border-accent/60 bg-surface p-7 flex flex-wrap items-center justify-between gap-6">
       <div className="flex flex-col gap-3">
-        <span className="text-accent font-semibold text-sm">مباراتك القادمة</span>
+        <span className="text-accent font-semibold text-sm">{tr("مباراتك القادمة", "Your next match")}</span>
         <div className="flex items-center gap-3 font-game font-bold text-3xl">
           <span>{myName}</span>
           <span className="text-muted text-xl">vs</span>
@@ -101,9 +102,9 @@ function NextMatch({ match: m, me, now }) {
       </div>
       <div className="flex items-center gap-3">
         {[
-          [minutes, "دقيقة"],
-          [hours, "ساعة"],
-          [days, "يوم"],
+          [minutes, tr("دقيقة", "min")],
+          [hours, tr("ساعة", "hr")],
+          [days, tr("يوم", "days")],
         ].map(([v, l]) => (
           <div key={l} className="w-20 rounded-xl bg-bg py-3 text-center">
             <div className="font-game font-bold text-3xl">{v}</div>
@@ -111,7 +112,7 @@ function NextMatch({ match: m, me, now }) {
           </div>
         ))}
         <Button to={`/tournaments/${m.t.id}/bracket`} className="ms-3">
-          عرض البراكت
+          {tr("عرض البراكت", "View bracket")}
         </Button>
       </div>
     </div>
@@ -125,7 +126,7 @@ function TournamentBlock({ item: { t, reg, matches }, me }) {
       <div className="flex flex-wrap items-center gap-3">
         <h2 className="m-0 text-xl font-bold">{t.name}</h2>
         <StatusBadge status={t.status === "Open" ? "Open" : t.status} />
-        {place === 1 && <Badge color="amber">المركز الأول</Badge>}
+        {place === 1 && <Badge color="amber">{tr("المركز الأول", "1st place")}</Badge>}
         {place > 1 && t.status === "Completed" && <Badge color="gray">{placementLabel(place)}</Badge>}
       </div>
       <span className="font-game font-bold text-primary-soft uppercase">{t.gameName}</span>
@@ -138,10 +139,10 @@ function TournamentBlock({ item: { t, reg, matches }, me }) {
         {header}
         <div className="flex flex-wrap items-center justify-between gap-4 px-6 pt-4">
           <p className="m-0 text-muted">
-            {t.status === "Cancelled" ? `البطولة ملغاة. ${t.cancelReason || ""}` : `أنت مسجّل. يتولد الجدول بعد إغلاق التسجيل في ${formatDate(t.registrationDeadline)}.`}
+            {t.status === "Cancelled" ? tr(`البطولة ملغاة. ${t.cancelReason || ""}`, `Tournament cancelled. ${t.cancelReason || ""}`) : tr(`أنت مسجّل. يتولد الجدول بعد إغلاق التسجيل في ${formatDate(t.registrationDeadline)}.`, `You're registered. The bracket is generated after registration closes on ${formatDate(t.registrationDeadline)}.`)}
           </p>
           <Button variant="outline" to={`/tournaments/${t.id}`}>
-            تفاصيل البطولة
+            {tr("تفاصيل البطولة", "Tournament details")}
           </Button>
         </div>
       </Card>
@@ -152,14 +153,14 @@ function TournamentBlock({ item: { t, reg, matches }, me }) {
     <Card className="overflow-hidden">
       {header}
       <div className="overflow-x-auto mt-4">
-        <table className="w-full text-right border-collapse min-w-[560px]">
+        <table className="w-full text-start border-collapse [&_th]:text-start min-w-[560px]">
           <thead>
             <tr className="text-sm text-muted">
-              <th className="font-medium px-6 py-3">الجولة</th>
-              <th className="font-medium px-6 py-3">الخصم</th>
-              <th className="font-medium px-6 py-3">الموعد</th>
-              <th className="font-medium px-6 py-3">النتيجة</th>
-              <th className="font-medium px-6 py-3">الحالة</th>
+              <th className="font-medium px-6 py-3">{tr("الجولة", "Round")}</th>
+              <th className="font-medium px-6 py-3">{tr("الخصم", "Opponent")}</th>
+              <th className="font-medium px-6 py-3">{tr("الموعد", "Date & time")}</th>
+              <th className="font-medium px-6 py-3">{tr("النتيجة", "Score")}</th>
+              <th className="font-medium px-6 py-3">{tr("الحالة", "Status")}</th>
             </tr>
           </thead>
           <tbody>
@@ -169,14 +170,14 @@ function TournamentBlock({ item: { t, reg, matches }, me }) {
               const [s1, s2] = (m.result || "").split("-").map((s) => s.trim());
               const score = m.status === "Completed" && m.result !== "W/O" ? (amP1 ? `${s1} - ${s2}` : `${s2} - ${s1}`) : "—";
               let badge;
-              if (m.status === "Bye") badge = <Badge color="gray">تأهل تلقائي</Badge>;
-              else if (m.status === "Completed") badge = m.winnerId === me ? <Badge color="green">فوز</Badge> : <Badge color="red">خسارة</Badge>;
-              else if (!opponentName) badge = <Badge color="amber">بانتظار</Badge>;
-              else badge = <Badge color="blue">{m.matchDate ? "مجدولة" : "بدون موعد"}</Badge>;
+              if (m.status === "Bye") badge = <Badge color="gray">{tr("تأهل تلقائي", "Auto-advanced")}</Badge>;
+              else if (m.status === "Completed") badge = m.winnerId === me ? <Badge color="green">{tr("فوز", "Win")}</Badge> : <Badge color="red">{tr("خسارة", "Loss")}</Badge>;
+              else if (!opponentName) badge = <Badge color="amber">{tr("بانتظار", "Waiting")}</Badge>;
+              else badge = <Badge color="blue">{m.matchDate ? tr("مجدولة", "Scheduled") : tr("بدون موعد", "Not scheduled")}</Badge>;
               return (
                 <tr key={m.id} className="border-t border-line">
                   <td className="px-6 py-3.5">{roundName(m.roundNumber, t.totalRounds)}</td>
-                  <td className="px-6 py-3.5 font-game font-bold">{m.status === "Bye" ? <span className="text-muted">BYE</span> : opponentName || <span className="text-muted font-sans font-normal">يتحدد لاحقًا</span>}</td>
+                  <td className="px-6 py-3.5 font-game font-bold">{m.status === "Bye" ? <span className="text-muted">BYE</span> : opponentName || <span className="text-muted font-sans font-normal">{tr("يتحدد لاحقًا", "To be decided")}</span>}</td>
                   <td className="px-6 py-3.5">{m.matchDate ? formatDate(m.matchDate, true) : "—"}</td>
                   <td className="px-6 py-3.5 font-game font-bold" dir="ltr">{score}</td>
                   <td className="px-6 py-3.5">{badge}</td>

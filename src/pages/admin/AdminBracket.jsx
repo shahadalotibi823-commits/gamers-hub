@@ -5,6 +5,7 @@ import { getMatches, getTournament } from "../../services/db";
 import { bracketSize, globalMatchNumber, roundName } from "../../services/bracket";
 import BracketView from "../../components/BracketView";
 import { Alert, Button, Card, Spinner, StatusBadge } from "../../components/ui";
+import { tr } from "../../i18n";
 
 export default function AdminBracket() {
   const { id } = useParams();
@@ -22,8 +23,8 @@ export default function AdminBracket() {
   if (!matches.length) {
     return (
       <Card className="p-10 text-center flex flex-col items-center gap-4">
-        <p className="m-0 text-muted">ما تولد البراكت للحين. لازم يتسكر التسجيل أول.</p>
-        <Button to={`/admin/tournaments/${id}`}>متابعة التسجيلات</Button>
+        <p className="m-0 text-muted">{tr("ما تولد البراكت للحين. لازم يتسكر التسجيل أول.", "The bracket hasn't been generated yet. Registration must close first.")}</p>
+        <Button to={`/admin/tournaments/${id}`}>{tr("متابعة التسجيلات", "Manage registrations")}</Button>
       </Card>
     );
   }
@@ -37,35 +38,35 @@ export default function AdminBracket() {
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <div className="text-sm text-muted">البطولات / {t.name}</div>
+          <div className="text-sm text-muted">{tr("البطولات /", "Tournaments /")} {t.name}</div>
           <div className="flex items-center gap-3 mt-1">
-            <h1 className="m-0 text-4xl font-bold">البراكت</h1>
+            <h1 className="m-0 text-4xl font-bold">{tr("البراكت", "Bracket")}</h1>
             <StatusBadge status={t.status} />
           </div>
         </div>
         <div className="flex flex-wrap gap-5 text-sm text-muted">
           <span className="flex items-center gap-2">
-            <span className="h-3.5 w-3.5 rounded bg-primary" /> متأهل
+            <span className="h-3.5 w-3.5 rounded bg-primary" /> {tr("متأهل", "Advanced")}
           </span>
           <span className="flex items-center gap-2">
-            <span className="h-3.5 w-3.5 rounded border border-dashed border-muted" /> BYE · تأهل تلقائي
+            <span className="h-3.5 w-3.5 rounded border border-dashed border-muted" /> {tr("BYE · تأهل تلقائي", "BYE · Auto-advanced")}
           </span>
           <span className="flex items-center gap-2">
-            <span className="h-3.5 w-3.5 rounded border border-accent" /> المباراة القادمة
+            <span className="h-3.5 w-3.5 rounded border border-accent" /> {tr("المباراة القادمة", "Next match")}
           </span>
         </div>
       </div>
 
       <Alert type="info">
-        اكتمل <strong>{players}</strong> من <strong>{bracketSize(players)}</strong> لاعبين
+        {tr("اكتمل", "Filled")} <strong>{players}</strong> {tr("من", "of")} <strong>{bracketSize(players)}</strong> {tr("لاعبين", "players")}
         {byes > 0 ? (
           <>
-            ، فأضاف النظام <strong>{byes} BYE</strong> للمصنفين الأعلى.
+            {tr("، فأضاف النظام", ", so the system added")} <strong>{byes} BYE</strong> {tr("للمصنفين الأعلى.", "to the top seeds.")}
           </>
         ) : (
           "."
         )}{" "}
-        {t.status !== "Completed" && "اضغط على أي مباراة لتحديد موعدها أو إدخال نتيجتها."}
+        {t.status !== "Completed" && tr("اضغط على أي مباراة لتحديد موعدها أو إدخال نتيجتها.", "Click any match to schedule it or enter its result.")}
       </Alert>
 
       <Card className="p-6">
@@ -82,19 +83,19 @@ export default function AdminBracket() {
               {selected.player1Name || "TBD"} vs {selected.player2Name || "TBD"}
             </h2>
             {selected.status === "Completed" ? (
-              <Alert type="success">المباراة انتهت ({selected.result}).</Alert>
+              <Alert type="success">{tr("المباراة انتهت (", "Match finished (")}{selected.result}).</Alert>
             ) : !ready ? (
-              <Alert type="info">المباراة تنتظر نتيجة المباريات السابقة.</Alert>
+              <Alert type="info">{tr("المباراة تنتظر نتيجة المباريات السابقة.", "This match is waiting for the previous matches' results.")}</Alert>
             ) : (
               <>
-                <Button onClick={() => navigate(`${base}/schedule`)}>تحديد الموعد</Button>
+                <Button onClick={() => navigate(`${base}/schedule`)}>{tr("تحديد الموعد", "Schedule")}</Button>
                 <Button variant="accent" onClick={() => navigate(`${base}/result`)}>
-                  إدخال النتيجة
+                  {tr("إدخال النتيجة", "Enter result")}
                 </Button>
               </>
             )}
             <Button variant="outline" onClick={() => setSelected(null)}>
-              إغلاق
+              {tr("إغلاق", "Close")}
             </Button>
           </div>
         </div>
