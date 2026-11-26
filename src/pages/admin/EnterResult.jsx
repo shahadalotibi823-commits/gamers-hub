@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { getMatches, getTournament, submitResult } from "../../services/db";
-import { globalMatchNumber, nextMatchOf, roundName } from "../../services/bracket";
+import { globalMatchNumber, nextMatchOf, roundName, winsNeeded } from "../../services/bracket";
 import { Alert, Badge, Button, Card, Icon, Spinner, formatDate } from "../../components/ui";
 import { formatLabel, tr } from "../../i18n";
 
@@ -39,6 +39,7 @@ export default function EnterResult() {
   const otherSlot = next?.slot === "player1" ? "player2" : "player1";
   const opponentNext = nextMatch?.[`${otherSlot}Name`];
   const players = t.bracketPlayers || t.registeredCount;
+  const need = winsNeeded(t.matchFormat, !next); // كم فوز يحتاج الفائز في هذي المباراة
 
   function change(i, delta) {
     const copy = [...scores];
@@ -53,12 +54,21 @@ export default function EnterResult() {
       setError(walkover ? tr("اختر اللاعب الفائز بالانسحاب.", "Select the player who wins by walkover.") : tr("النتيجة متعادلة. نظام الإقصاء يحتاج فائز.", "The score is tied. Elimination needs a winner."));
       return;
     }
+    // النتيجة لازم تناسب نظام المباراة: في Bo3 الفائز يوصل 2 والخاسر أقل (2-0 أو 2-1)
+    if (!walkover && need && (Math.max(s1, s2) !== need || Math.min(s1, s2) >= need)) {
+      setError(tr(`النتيجة ما تناسب نظام المباراة. الفائز لازم يوصل ${need} بالضبط، والخاسر أقل من ${need}.`, `The score doesn't fit the match format. The winner must reach exactly ${need}, and the loser must have less than ${need}.`));
+      return;
+    }
     setBusy(true);
     try {
       await submitResult(t, m, winnerId, walkover ? "W/O" : `${s1}-${s2}`);
       navigate(`/admin/tournaments/${id}/bracket`);
-    } catch {
-      setError(tr("ما قدرنا نحفظ النتيجة، حاول مرة ثانية.", "Couldn't save the result, please try again."));
+    } catch (e) {
+      setError(
+        e?.message === "match-not-open"
+          ? tr("هذي المباراة انعتمدت نتيجتها من قبل أو ما هي جاهزة. ارجع للبراكت وحدّث الصفحة.", "This match was already confirmed or isn't ready. Go back to the bracket and refresh.")
+          : tr("ما قدرنا نحفظ النتيجة، حاول مرة ثانية.", "Couldn't save the result, please try again."),
+      );
       setBusy(false);
     }
   }
@@ -117,6 +127,14 @@ export default function EnterResult() {
               <span className="self-center font-game font-bold text-2xl text-muted">:</span>
               {panel(1)}
             </div>
+
+            {need && !walkover && (
+              <p className="m-0 -mt-2 text-sm text-muted">
+                {need === 1
+                  ? tr("الفائز يحتاج فوز واحد (1-0).", "The winner needs 1 win (1-0).")
+                  : tr(`الفائز يحتاج ${need} انتصارات، مثل ${need}-0 أو ${need}-${need - 1}.`, `The winner needs ${need} wins, e.g. ${need}-0 or ${need}-${need - 1}.`)}
+              </p>
+            )}
 
             <label className="flex items-center gap-3 cursor-pointer">
               <input type="checkbox" checked={walkover} onChange={(e) => { setWalkover(e.target.checked); setError(""); }} />

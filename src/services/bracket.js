@@ -82,6 +82,15 @@ export function nextMatchOf(match, totalRounds) {
   };
 }
 
+// كم فوز يحتاج اللاعب عشان يكسب المباراة حسب نظامها (Bo3 = 2، Bo5 = 3)
+// format مثل "Bo3" أو "Bo3 · النهائي Bo5". لو ما فيه نظام نرجع null (بدون تحقق)
+export function winsNeeded(format, isFinal) {
+  if (!format) return null;
+  const finalBo = format.match(/النهائي\s*Bo(\d+)/);
+  const bo = isFinal && finalBo ? +finalBo[1] : +(format.match(/Bo(\d+)/)?.[1] || 0);
+  return bo ? Math.ceil(bo / 2) : null;
+}
+
 // مركز الخاسر: خاسر النهائي 2، خاسر نصف النهائي 3، خاسر الربع 5 ...
 export function loserPlacement(roundNumber, totalRounds) {
   return 2 ** (totalRounds - roundNumber) + 1;

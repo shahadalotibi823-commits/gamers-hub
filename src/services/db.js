@@ -388,36 +388,37 @@ export async function scheduleMatch(tournamentId, id, date) {
 // FR-A5.1 + FR-A5.2: نتيجة المباراة وتقدّم الفائز للدور الجاي
 export async function submitResult(tournament, match, winnerId, result) {
   const tid = tournament.id;
-  const loserId = winnerId === match.player1Id ? match.player2Id : match.player1Id;
-  const winnerName = winnerId === match.player1Id ? match.player1Name : match.player2Name;
-  const batch = writeBatch(db);
-
-  batch.update(doc(db, "tournaments", tid, "matches", match.id), {
-    winnerId,
-    result,
-    status: "Completed",
-  });
-
+  const matchRef = doc(db, "tournaments", tid, "matches", match.id);
   const next = nextMatchOf(match, tournament.totalRounds);
-  if (next) {
-    batch.update(doc(db, "tournaments", tid, "matches", next.id), {
-      [`${next.slot}Id`]: winnerId,
-      [`${next.slot}Name`]: winnerName,
-    });
-  } else {
-    // هذا النهائي: البطولة خلصت
-    batch.set(doc(db, "tournaments", tid, "registrations", winnerId), { finalPlacement: 1 }, { merge: true });
-    batch.update(doc(db, "tournaments", tid), { status: "Completed" });
-  }
 
-  if (loserId) {
-    batch.set(
+  // Transaction: نقرأ المباراة من القاعدة لحظة الاعتماد عشان ما تنعتمد مرتين
+  // (مثلاً لو الأدمن فاتح الصفحة في تبويبين، أو ضغط الزر مرتين)
+  await runTransaction(db, async (tx) => {
+    const fresh = (await tx.get(matchRef)).data();
+    if (!fresh || fresh.status !== "Scheduled" || !fresh.player1Id || !fresh.player2Id) throw new Error("match-not-open");
+    if (winnerId !== fresh.player1Id && winnerId !== fresh.player2Id) throw new Error("bad-winner");
+    const loserId = winnerId === fresh.player1Id ? fresh.player2Id : fresh.player1Id;
+    const winnerName = winnerId === fresh.player1Id ? fresh.player1Name : fresh.player2Name;
+
+    tx.update(matchRef, { winnerId, result, status: "Completed" });
+
+    if (next) {
+      tx.update(doc(db, "tournaments", tid, "matches", next.id), {
+        [`${next.slot}Id`]: winnerId,
+        [`${next.slot}Name`]: winnerName,
+      });
+    } else {
+      // هذا النهائي: البطولة خلصت
+      tx.set(doc(db, "tournaments", tid, "registrations", winnerId), { finalPlacement: 1 }, { merge: true });
+      tx.update(doc(db, "tournaments", tid), { status: "Completed" });
+    }
+
+    tx.set(
       doc(db, "tournaments", tid, "registrations", loserId),
       { finalPlacement: loserPlacement(match.roundNumber, tournament.totalRounds) },
       { merge: true },
     );
-  }
-  await batch.commit();
+  });
 }
 
 // المباريات اللي تنتظر نتيجة في كل البطولات الجارية (للوحة التحكم)
